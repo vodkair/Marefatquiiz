@@ -1780,7 +1780,6 @@ let studentDifficulty = 'medium'; // 'easy' | 'medium' | 'hard'
 let lbSubjectFilter = 'all';
 let myReportsSubjectFilter = 'all';
 let teacherReportsSubjectFilter = 'all';
-  teacherReportsModeFilter = 'all';
 let teacherReportsModeFilter = 'all';
 let dossierSubjectFilter = 'all';
 let dossierModeFilter = 'all';
@@ -2048,14 +2047,15 @@ function doGet(e) {
 
 /* ==================== THEME & HEADER / SIDEBAR UI ==================== */
 function applySavedTheme() {
-  const saved = localStorage.getItem(LS_THEME_KEY) || 'dark';
+  let saved = 'dark';
+  try { saved = localStorage.getItem(LS_THEME_KEY) || 'dark'; } catch (e) {}
   document.body.classList.toggle('light-theme', saved === 'light');
   updateThemeSwitchUI();
 }
 
 function toggleTheme() {
   const isLight = document.body.classList.toggle('light-theme');
-  localStorage.setItem(LS_THEME_KEY, isLight ? 'light' : 'dark');
+  try { localStorage.setItem(LS_THEME_KEY, isLight ? 'light' : 'dark'); } catch (e) {}
   updateThemeSwitchUI();
 }
 
@@ -41493,6 +41493,7 @@ function verifyTeacherPass() {
 
 function openTeacherPanel() {
   teacherReportsSubjectFilter = 'all';
+  teacherReportsModeFilter = 'all';
   document.getElementById('set-cloud-url').value = activeConfig.cloudUrl || '';
   document.getElementById('apps-script-code').value = APPS_SCRIPT_TEMPLATE;
   document.getElementById('manage-feedback').innerHTML = '';
@@ -41960,13 +41961,15 @@ function openConfirmResetModal() {
 async function executeFullReset() {
   closeModal('modal-confirm-reset');
   const resetToken = String(Date.now());
-  localStorage.removeItem(LS_RESULTS_KEY);
-  localStorage.removeItem(LS_MY_REPORTS_KEY);
-          localStorage.removeItem(LS_ACTIVE_MAIN_EXAMS_KEY);
-          localStorage.removeItem(LS_ACTIVE_SIM_EXAMS_KEY);
-  localStorage.removeItem(LS_COINS_KEY);
-  localStorage.removeItem(LS_COINS_BYSUB_KEY);
-  localStorage.setItem(LS_RESET_TOKEN_KEY, resetToken);
+  try {
+    localStorage.removeItem(LS_RESULTS_KEY);
+    localStorage.removeItem(LS_MY_REPORTS_KEY);
+    localStorage.removeItem(LS_ACTIVE_MAIN_EXAMS_KEY);
+    localStorage.removeItem(LS_ACTIVE_SIM_EXAMS_KEY);
+    localStorage.removeItem(LS_COINS_KEY);
+    localStorage.removeItem(LS_COINS_BYSUB_KEY);
+    localStorage.setItem(LS_RESET_TOKEN_KEY, resetToken);
+  } catch (e) {}
   updateHeaderAndSidebarUI();
   renderTeacherRosterTable();
 
