@@ -1188,7 +1188,7 @@
           <div class="mode-desc">
             بدون محدودیت زمان! بعد از هر سوال بلافاصله بهت می‌گه درست گفتی یا اشتباه و توضیح کاملش رو برات می‌گه.
           </div>
-          <div class="mode-reward-tag">🪙 هر پاسخ درست: ۱۰ امتیاز</div>
+          <div class="mode-reward-tag">🪙 هر درست +۱۰ • هر غلط ۵− امتیاز</div>
           <button class="btn btn-success btn-block" onclick="startStudentMode('practice')">شروع تمرین</button>
         </div>
 
@@ -1199,7 +1199,7 @@
           <div class="mode-desc" id="sim-mode-desc">
             به ازای هر سوال ۱ دقیقه زمان داری (۲۰ دقیقه). آخرش کارنامه می‌گیری؛ فقط برای تمرینه و در نمره اصلی تاثیری نداره.
           </div>
-          <div class="mode-reward-tag">🪙 هر درست ۱۰ + تا ۱٬۰۰۰ امتیاز جایزه!</div>
+          <div class="mode-reward-tag">🪙 هر درست +۱۰، غلط ۵− (+ تا ۱٬۰۰۰ جایزه!)</div>
           <button class="btn btn-primary btn-block" onclick="startStudentMode('simulator')">شروع شبیه‌ساز امتحان</button>
         </div>
       </div>
@@ -1261,7 +1261,7 @@
     </div>
 
     <div id="sim-disclaimer-box" class="sim-disclaimer hidden">
-      ℹ️ توجه: این آزمون «شبیه‌ساز امتحان» بود؛ نمره آن در کارنامه اصلی شما تاثیری ندارد و فقط برای تمرین و کسب امتیاز شماست.
+      ℹ️ توجه: این آزمون «شبیه‌ساز امتحان» بود؛ کارنامه‌ی آن برای بررسی تمرین شما در پنل آقای اکبری ثبت می‌شود اما در نمره‌ی آزمون اصلی تاثیری ندارد.
     </div>
 
     <div class="stats-grid">
@@ -1377,12 +1377,13 @@
           <button class="btn btn-primary btn-sm" onclick="exportCSV()">📥 خروجی اکسل</button>
           <button class="btn btn-danger btn-sm" onclick="openConfirmResetModal()">🔄 ریست کل سکه‌ها و کارنامه‌ها</button>
         </div>
+        <div class="subject-filter-bar" id="teacher-mode-filter" style="margin-bottom:8px;"></div>
         <div class="subject-filter-bar" id="teacher-subject-filter"></div>
         <div id="cloud-fetch-feedback" style="margin-bottom: 12px;"></div>
 
         <div class="stats-grid">
           <div class="stat-box"><div class="stat-val" id="t-roster-total">۰</div><div class="stat-lbl">کل دانش‌آموزان ۶/۱</div></div>
-          <div class="stat-box"><div class="stat-val" style="color:var(--accent-2)" id="t-exams-total">۰</div><div class="stat-lbl">آزمون‌های اصلی</div></div>
+          <div class="stat-box"><div class="stat-val" style="color:var(--accent-2)" id="t-exams-total">۰</div><div class="stat-lbl" id="t-exams-lbl">تعداد آزمون‌ها</div></div>
           <div class="stat-box"><div class="stat-val" style="color:var(--success)" id="t-avg">۰</div><div class="stat-lbl">میانگین کلاس</div></div>
           <div class="stat-box"><div class="stat-val" style="color:var(--warning)" id="t-active-students">۰</div><div class="stat-lbl">شرکت‌کنندگان</div></div>
         </div>
@@ -1394,7 +1395,7 @@
                 <th>ردیف</th>
                 <th>نام دانش‌آموز</th>
                 <th>تعداد آزمون</th>
-                <th>آخرین آزمون اصلی</th>
+                <th>آخرین آزمون</th>
                 <th>میانگین از ۲۰</th>
                 <th>کارنامه‌ها</th>
               </tr>
@@ -1779,7 +1780,10 @@ let studentDifficulty = 'medium'; // 'easy' | 'medium' | 'hard'
 let lbSubjectFilter = 'all';
 let myReportsSubjectFilter = 'all';
 let teacherReportsSubjectFilter = 'all';
+  teacherReportsModeFilter = 'all';
+let teacherReportsModeFilter = 'all';
 let dossierSubjectFilter = 'all';
+let dossierModeFilter = 'all';
 let currentExam = null;
 let timerInterval = null;
 let showAllReview = false;
@@ -2388,6 +2392,24 @@ function inferSubId(rec) {
   return 'other';
 }
 
+function inferExamMode(rec) {
+  if (rec && (rec.mode === 'main' || rec.mode === 'simulator')) return rec.mode;
+  const t = String((rec && rec.examTitle) || '');
+  if (t.includes('شبیه‌ساز') || t.includes('شبیه ساز')) return 'simulator';
+  return 'main';
+}
+
+function buildModeFilterHtml(activeMode, onClickFnName) {
+  const items = [
+    { id: 'all', label: '📊 همه (اصلی + شبیه‌ساز)' },
+    { id: 'main', label: '🎯 فقط آزمون اصلی' },
+    { id: 'simulator', label: '⏱ فقط شبیه‌ساز' }
+  ];
+  return items.map(it =>
+    `<button type="button" class="filter-pill ${activeMode === it.id ? 'active' : ''}" onclick="${onClickFnName}('${it.id}')">${it.label}</button>`
+  ).join('');
+}
+
 function getRecordTimestamp(r) {
   if (!r) return 0;
   if (r.timestamp && !isNaN(Number(r.timestamp))) return Number(r.timestamp);
@@ -2432,27 +2454,35 @@ function getStudentCoins(stuId, subFilter = 'all') {
 }
 
 function awardCoins(delta, subId) {
-  if (!loggedInStudent || delta <= 0) return;
+  if (!loggedInStudent || !delta) return 0;
   const resolvedSub = subId || (currentExam && currentExam.subId) || '';
   const map = getCoinsMap();
-  map[loggedInStudent.id] = (Number(map[loggedInStudent.id]) || 0) + delta;
+  const prevTotal = Math.max(0, Number(map[loggedInStudent.id]) || 0);
+  const nextTotal = Math.max(0, prevTotal + delta);
+  const actualDelta = nextTotal - prevTotal;
+  map[loggedInStudent.id] = nextTotal;
   saveCoinsMap(map);
 
+  let subDelta = 0;
   if (resolvedSub && ['math','farsi','science','social','hediyeh'].includes(resolvedSub)) {
     const bm = getCoinsBySubMap();
     if (!bm[loggedInStudent.id] || typeof bm[loggedInStudent.id] !== 'object') bm[loggedInStudent.id] = {};
-    bm[loggedInStudent.id][resolvedSub] = (Number(bm[loggedInStudent.id][resolvedSub]) || 0) + delta;
+    const prevSub = Math.max(0, Number(bm[loggedInStudent.id][resolvedSub]) || 0);
+    const nextSub = Math.max(0, prevSub + delta);
+    subDelta = nextSub - prevSub;
+    bm[loggedInStudent.id][resolvedSub] = nextSub;
     saveCoinsBySubMap(bm);
   }
   updateHeaderAndSidebarUI();
 
-  if (activeConfig.cloudUrl && activeConfig.cloudUrl.startsWith('http') && !loggedInStudent.isAdmin) {
+  if (activeConfig.cloudUrl && activeConfig.cloudUrl.startsWith('http') && !loggedInStudent.isAdmin && (actualDelta !== 0 || subDelta !== 0)) {
     fetch(activeConfig.cloudUrl, {
       method: 'POST', mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'add_coins', studentId: loggedInStudent.id, name: loggedInStudent.name, delta, subId: resolvedSub })
     }).catch(() => {});
   }
+  return actualDelta;
 }
 
 async function fetchPublicCloudState() {
@@ -2478,7 +2508,7 @@ async function fetchPublicCloudState() {
       if (data.coins && typeof data.coins === 'object') {
         const local = getCoinsMap();
         for (const [k, v] of Object.entries(data.coins)) {
-          local[k] = Math.max(Number(local[k]) || 0, Number(v) || 0);
+          local[k] = Math.max(0, Number(v) || 0);
         }
         saveCoinsMap(local);
       }
@@ -2487,7 +2517,7 @@ async function fetchPublicCloudState() {
         for (const [sid, subObj] of Object.entries(data.coinsBySubject)) {
           if (!localSub[sid] || typeof localSub[sid] !== 'object') localSub[sid] = {};
           for (const [subKey, val] of Object.entries(subObj || {})) {
-            localSub[sid][subKey] = Math.max(Number(localSub[sid][subKey]) || 0, Number(val) || 0);
+            localSub[sid][subKey] = Math.max(0, Number(val) || 0);
           }
         }
         saveCoinsBySubMap(localSub);
@@ -41015,7 +41045,7 @@ function renderQuestion(animate = false) {
       </div>`;
     } else {
       fbArea.innerHTML = `<div class="practice-feedback pf-err">
-        <div class="pf-head">💛 نه عزیزم، جوابت اشتباهه!</div>
+        <div class="pf-head">💛 نه عزیزم، جوابت اشتباهه! (۵− سکه 🪙)</div>
         <div style="margin-bottom:6px;">پاسخ درست: ${rightRendered}</div>
         <div>چون در این سوال ${q.explanation}</div>
       </div>`;
@@ -41065,8 +41095,11 @@ function evaluatePracticeQuestion(q) {
   q.checked = true;
   q.isCorrect = isQuestionCorrect(q);
   if (q.isCorrect) {
-    currentExam.practiceCoinsEarned += 10;
-    awardCoins(10, currentExam.subId);
+    const actual = awardCoins(10, currentExam.subId);
+    currentExam.practiceCoinsEarned += actual;
+  } else {
+    const actual = awardCoins(-5, currentExam.subId);
+    currentExam.practiceCoinsEarned += actual;
   }
 }
 
@@ -41153,10 +41186,10 @@ function finishExam(opts = {}) {
   currentExam.questions.forEach((q, i) => {
     const isBlank = q.userAnswer === null || String(q.userAnswer).trim() === '';
     const ok = !isBlank && isQuestionCorrect(q);
-    // In practice mode, award 10 coins for any unchecked fill answer that was typed correctly before clicking finish
-    if (currentExam.mode === 'practice' && !q.checked && ok) {
-      currentExam.practiceCoinsEarned += 10;
-      awardCoins(10, currentExam.subId);
+    // In practice mode, apply +10 / -5 coins for any unchecked non-blank answer before clicking finish
+    if (currentExam.mode === 'practice' && !q.checked && !isBlank) {
+      const actual = awardCoins(ok ? 10 : -5, currentExam.subId);
+      currentExam.practiceCoinsEarned += actual;
     }
     const uDisp = getUserAnswerDisplay(q);
     fullReview.push({ num: i + 1, topic: q.topic, prompt: q.prompt, userDisp: uDisp, rightDisp: q.answerDisp, explanation: q.explanation, isCorrect: ok, isBlank });
@@ -41171,23 +41204,21 @@ function finishExam(opts = {}) {
   const percent = calcPercent(correct, total, score20);
   const grade = getDescriptiveGrade(score20, correct, total);
 
-  // Calculate Coins & Bonuses
+  // Calculate Coins & Bonuses (+10 correct, -5 wrong, never below 0)
   let earnedNow = 0;
   let totalCoinsThisSession = 0;
   if (currentExam.mode === 'practice') {
     totalCoinsThisSession = currentExam.practiceCoinsEarned;
   } else if (currentExam.mode === 'simulator') {
-    const qCoins = correct * 10;
+    const qCoins = (correct * 10) - (wrong * 5);
     const bonus = grade.key === 'kh' ? 1000 : (grade.key === 'k' ? 700 : (grade.key === 'gh' ? 300 : 0));
     earnedNow = qCoins + bonus;
-    totalCoinsThisSession = earnedNow;
-    awardCoins(earnedNow, currentExam.subId);
+    totalCoinsThisSession = awardCoins(earnedNow, currentExam.subId);
   } else if (currentExam.mode === 'main') {
-    const qCoins = correct * 10;
+    const qCoins = (correct * 10) - (wrong * 5);
     const bonus = grade.key === 'kh' ? 2000 : (grade.key === 'k' ? 1300 : (grade.key === 'gh' ? 600 : 0));
     earnedNow = qCoins + bonus;
-    totalCoinsThisSession = earnedNow;
-    awardCoins(earnedNow, currentExam.subId);
+    totalCoinsThisSession = awardCoins(earnedNow, currentExam.subId);
   }
 
   const timestamp = Date.now();
@@ -41208,15 +41239,20 @@ function finishExam(opts = {}) {
     wrongItems
   };
 
-  // Only MAIN EXAM results go into teacher's official results table & Google Sheet!
+  // Both MAIN EXAM and EXAM SIMULATOR results go into teacher's results table & Google Sheet!
   const syncBadge = document.getElementById('report-sync-badge');
-  if (currentExam.mode === 'main') {
+  if (currentExam.mode === 'main' || currentExam.mode === 'simulator') {
+    const isMain = currentExam.mode === 'main';
     if (!loggedInStudent || !loggedInStudent.isAdmin) saveResultLocally(record);
     if (activeConfig.cloudUrl && activeConfig.cloudUrl.startsWith('http') && (!loggedInStudent || !loggedInStudent.isAdmin)) {
-      syncBadge.textContent = '☁️ در حال ثبت خودکار نمره آزمون اصلی...';
+      syncBadge.textContent = isMain ? '☁️ در حال ثبت خودکار نمره آزمون اصلی...' : '☁️ در حال ثبت کارنامه شبیه‌ساز برای آقای اکبری...';
       syncBadge.classList.remove('hidden');
       sendResultToCloud(record).then(ok => {
-        syncBadge.textContent = ok ? '✅ نمره آزمون اصلی شما برای آقای اکبری ثبت شد' : '⚠️ خطا در ارسال خودکار';
+        if (ok) {
+          syncBadge.textContent = isMain ? '✅ نمره آزمون اصلی شما برای آقای اکبری ثبت شد' : '✅ کارنامه شبیه‌ساز شما در پنل آقای اکبری ثبت شد';
+        } else {
+          syncBadge.textContent = '⚠️ خطا در ارسال خودکار';
+        }
       });
     } else {
       syncBadge.classList.add('hidden');
@@ -41238,6 +41274,15 @@ function finishExam(opts = {}) {
   const coinsPill = document.getElementById('report-coins-earned');
   if (totalCoinsThisSession > 0) {
     coinsPill.textContent = `🪙 +${fmtIntComma(totalCoinsThisSession)} امتیاز سکه به حسابت اضافه شد!`;
+    coinsPill.style.background = '';
+    coinsPill.classList.remove('hidden');
+  } else if (totalCoinsThisSession < 0) {
+    coinsPill.textContent = `🪙 ${fmtIntComma(Math.abs(totalCoinsThisSession))}− امتیاز سکه بابت پاسخ‌های غلط کم شد`;
+    coinsPill.style.background = 'linear-gradient(135deg, #be123c, #e11d48)';
+    coinsPill.classList.remove('hidden');
+  } else if (wrong > 0) {
+    coinsPill.textContent = `🪙 امتیازت تغییر نکرد (حداقل امتیاز صفر است)`;
+    coinsPill.style.background = 'rgba(0, 0, 0, 0.28)';
     coinsPill.classList.remove('hidden');
   } else {
     coinsPill.classList.add('hidden');
@@ -41765,16 +41810,30 @@ function setTeacherSubjectFilter(subId) {
   renderTeacherRosterTable();
 }
 
+function setTeacherModeFilter(modeId) {
+  teacherReportsModeFilter = modeId || 'all';
+  renderTeacherRosterTable();
+}
+
 function renderTeacherRosterTable() {
+  const modeBar = document.getElementById('teacher-mode-filter');
+  if (modeBar) modeBar.innerHTML = buildModeFilterHtml(teacherReportsModeFilter, 'setTeacherModeFilter');
   const filterBar = document.getElementById('teacher-subject-filter');
   if (filterBar) filterBar.innerHTML = buildSubjectFilterHtml(teacherReportsSubjectFilter, 'setTeacherSubjectFilter', '📋 همه درس‌ها');
 
   const students = activeConfig.students || [];
   let allResults = getStoredResults().slice().sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a));
+  if (teacherReportsModeFilter !== 'all') {
+    allResults = allResults.filter(r => inferExamMode(r) === teacherReportsModeFilter);
+  }
   if (teacherReportsSubjectFilter !== 'all') {
     allResults = allResults.filter(r => inferSubId(r) === teacherReportsSubjectFilter);
   }
 
+  const lblEl = document.getElementById('t-exams-lbl');
+  if (lblEl) {
+    lblEl.textContent = teacherReportsModeFilter === 'main' ? 'آزمون‌های اصلی' : (teacherReportsModeFilter === 'simulator' ? 'آزمون‌های شبیه‌ساز' : 'کل آزمون‌ها');
+  }
   document.getElementById('t-roster-total').textContent = toFa(students.length);
   document.getElementById('t-exams-total').textContent = toFa(allResults.length);
   document.getElementById('t-avg').textContent = allResults.length ? toFa(String(Math.round((allResults.reduce((s, r) => s + r.score20, 0) / allResults.length) * 100) / 100).replace('.', '/')) : '۰';
@@ -41786,8 +41845,14 @@ function renderTeacherRosterTable() {
     if (stuExams.length > 0) activeCount++;
     const latest = stuExams[0];
     const stuAvg = stuExams.length ? Math.round((stuExams.reduce((s, r) => s + r.score20, 0) / stuExams.length) * 100) / 100 : null;
+    const latestMode = latest ? inferExamMode(latest) : 'main';
+    const modeTag = latest
+      ? (latestMode === 'simulator'
+          ? `<span class="badge-sm b-gh" style="margin-left:4px;">⏱ شبیه‌ساز</span>`
+          : `<span class="badge-sm b-k" style="margin-left:4px;">🎯 اصلی</span>`)
+      : '';
     const latestHtml = latest
-      ? `<div style="font-size:0.8rem; font-weight:800;">${escapeHtml(latest.examTitle || 'آزمون')}</div><span class="badge-sm ${getDescriptiveGrade(latest.score20, latest.correct, latest.total).badgeCls}">${toFa(String(latest.score20).replace('.', '/'))} (${getDescriptiveGrade(latest.score20, latest.correct, latest.total).label})</span>`
+      ? `<div style="font-size:0.8rem; font-weight:800; margin-bottom:2px;">${modeTag}${escapeHtml(latest.examTitle || 'آزمون')}</div><span class="badge-sm ${getDescriptiveGrade(latest.score20, latest.correct, latest.total).badgeCls}">${toFa(String(latest.score20).replace('.', '/'))} (${getDescriptiveGrade(latest.score20, latest.correct, latest.total).label})</span>`
       : `<span class="badge-sm b-none">شرکت نکرده</span>`;
     return `<tr>
       <td>${toFa(idx + 1)}</td>
@@ -41806,10 +41871,15 @@ function setDossierSubjectFilter(subId) {
   dossierSubjectFilter = subId || 'all';
   if (activeDossierStuId) renderStudentDossierBody(activeDossierStuId);
 }
+function setDossierModeFilter(modeId) {
+  dossierModeFilter = modeId || 'all';
+  if (activeDossierStuId) renderStudentDossierBody(activeDossierStuId);
+}
 
 function openStudentDossier(stuId) {
   activeDossierStuId = stuId;
   dossierSubjectFilter = teacherReportsSubjectFilter || 'all';
+  dossierModeFilter = teacherReportsModeFilter || 'all';
   renderStudentDossierBody(stuId);
   openModal('modal-detail');
 }
@@ -41821,17 +41891,25 @@ function renderStudentDossierBody(stuId) {
   let stuExams = getStoredResults()
     .filter(r => r.studentId === stu.id || normalizeFaName(r.name) === norm)
     .sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a));
+  if (dossierModeFilter !== 'all') {
+    stuExams = stuExams.filter(r => inferExamMode(r) === dossierModeFilter);
+  }
   if (dossierSubjectFilter !== 'all') {
     stuExams = stuExams.filter(r => inferSubId(r) === dossierSubjectFilter);
   }
-  document.getElementById('detail-modal-title').textContent = `📂 کارنامه‌های اصلی ${stu.name}`;
-  const filterHtml = `<div class="subject-filter-bar">${buildSubjectFilterHtml(dossierSubjectFilter, 'setDossierSubjectFilter', '📋 همه')}</div>`;
+  document.getElementById('detail-modal-title').textContent = `📂 کارنامه‌های ${stu.name}`;
+  const filterHtml = `<div class="subject-filter-bar" style="margin-bottom:8px;">${buildModeFilterHtml(dossierModeFilter, 'setDossierModeFilter')}</div>`
+    + `<div class="subject-filter-bar">${buildSubjectFilterHtml(dossierSubjectFilter, 'setDossierSubjectFilter', '📋 همه')}</div>`;
   if (!stuExams.length) {
     document.getElementById('detail-modal-body').innerHTML = filterHtml + `<div class="alert-box alert-warn">کارنامه‌ای در این بخش یافت نشد.</div>`;
     return;
   }
   document.getElementById('detail-modal-body').innerHTML = filterHtml + stuExams.map((r, idx) => {
     const g = getDescriptiveGrade(r.score20, r.correct, r.total), wrongs = r.wrongItems || [];
+    const rMode = inferExamMode(r);
+    const modeBadge = rMode === 'simulator'
+      ? `<span class="badge-sm b-gh">⏱ شبیه‌ساز</span>`
+      : `<span class="badge-sm b-k">🎯 اصلی</span>`;
     const wrongsHtml = !wrongs.length
       ? `<div style="color:var(--success); font-size:0.86rem; font-weight:800; text-align:center;">🎉 بدون غلط! همه سوالات درست پاسخ داده شده‌اند.</div>`
       : wrongs.map((w, wi) => `<div style="background:var(--surface); border-right:3px solid var(--danger); border-radius:9px; padding:8px 10px; margin-top:6px; font-size:0.82rem; text-align:right;">
@@ -41843,7 +41921,7 @@ function renderStudentDossierBody(stuId) {
       <div class="dossier-summary-row" onclick="toggleDossierDetails(${idx})">
         <div class="dossier-meta-wrap">
           <div class="dossier-top-line">
-            <span class="badge-sm b-k">${escapeHtml(r.examTitle || 'آزمون اصلی')}</span>
+            <span style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;">${modeBadge}<span class="badge-sm b-k">${escapeHtml(r.examTitle || 'آزمون اصلی')}</span></span>
             <span style="font-size:0.76rem; color:var(--muted); direction:ltr;">${escapeHtml(r.dateStr || '')}</span>
           </div>
           <div class="dossier-stats-line">
@@ -41913,10 +41991,11 @@ function clearAllResults() { openConfirmResetModal(); }
 
 function exportCSV() {
   let list = getStoredResults().slice().sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a));
+  if (teacherReportsModeFilter !== 'all') list = list.filter(r => inferExamMode(r) === teacherReportsModeFilter);
   if (teacherReportsSubjectFilter !== 'all') list = list.filter(r => inferSubId(r) === teacherReportsSubjectFilter);
   if (!list.length) { showToast('هیچ نمره‌ای در این بخش وجود ندارد!'); return; }
-  const rows = [['ردیف', 'نام دانش‌آموز', 'عنوان آزمون', 'درست', 'کل', 'نمره از ۲۰', 'توصیفی', 'زمان (ثانیه)', 'تاریخ']];
-  list.forEach((r, i) => rows.push([i + 1, r.name, r.examTitle || '', r.correct, r.total, r.score20, getDescriptiveGrade(r.score20, r.correct, r.total).label, r.durationSec || 0, r.dateStr || '']));
+  const rows = [['ردیف', 'نام دانش‌آموز', 'نوع آزمون', 'عنوان آزمون', 'درست', 'کل', 'نمره از ۲۰', 'توصیفی', 'زمان (ثانیه)', 'تاریخ']];
+  list.forEach((r, i) => rows.push([i + 1, r.name, inferExamMode(r) === 'simulator' ? 'شبیه‌ساز امتحان' : 'آزمون اصلی', r.examTitle || '', r.correct, r.total, r.score20, getDescriptiveGrade(r.score20, r.correct, r.total).label, r.durationSec || 0, r.dateStr || '']));
   const csv = '\uFEFF' + rows.map(row => row.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'nomarat-marefat-6-1.csv'; a.click();
   showToast('📥 فایل اکسل دانلود شد!');
