@@ -46,38 +46,271 @@
 
     body.light-theme {
       color-scheme: light;
-      --bg: #d4dce9;
-      --bg-mesh-1: rgba(79, 70, 229, 0.12);
-      --bg-mesh-2: rgba(2, 132, 199, 0.11);
-      --bg-mesh-3: rgba(124, 58, 237, 0.08);
-      --glass: rgba(226, 233, 244, 0.9);
-      --surface: #e3eaf4;
-      --surface-2: #d6e0ee;
-      --surface-hover: #c8d5e8;
-      --input-bg: #cdd7e6;
-      --input-focus-bg: #eef3fa;
+      --bg: #eef4ff;
+      --bg-mesh-1: rgba(99, 102, 241, 0.24);
+      --bg-mesh-2: rgba(14, 165, 233, 0.22);
+      --bg-mesh-3: rgba(236, 72, 153, 0.15);
+      --glass: rgba(255, 255, 255, 0.9);
+      --surface: #ffffff;
+      --surface-2: #f1f5ff;
+      --surface-hover: #e4ecff;
+      --input-bg: #f4f7ff;
+      --input-focus-bg: #ffffff;
       --accent: #4f46e5;
-      --accent-2: #0284c7;
+      --accent-2: #0ea5e9;
       --accent-soft: rgba(79, 70, 229, 0.14);
       --success: #059669;
-      --success-soft: rgba(5, 150, 105, 0.15);
+      --success-soft: rgba(16, 185, 129, 0.16);
       --danger: #e11d48;
       --danger-solid: #dc2626;
-      --danger-soft: rgba(225, 29, 72, 0.14);
-      --warning: #b45309;
-      --warning-soft: rgba(217, 119, 6, 0.16);
+      --danger-soft: rgba(244, 63, 94, 0.15);
+      --warning: #d97706;
+      --warning-soft: rgba(245, 158, 11, 0.18);
       --gold: #d97706;
-      --gold-soft: rgba(217, 119, 6, 0.16);
-      --text: #131c31;
-      --text-soft: #2c3b59;
-      --muted: #4b5d7d;
-      --border: rgba(19, 28, 49, 0.13);
-      --border-strong: rgba(79, 70, 229, 0.32);
+      --gold-soft: rgba(245, 158, 11, 0.18);
+      --text: #16203a;
+      --text-soft: #2e3f66;
+      --muted: #586c94;
+      --border: rgba(79, 70, 229, 0.15);
+      --border-strong: rgba(79, 70, 229, 0.34);
       --focus-ring: #4f46e5;
-      --focus-glow: rgba(79, 70, 229, 0.24);
-      --math-bg: rgba(79, 70, 229, 0.12);
-      --math-border: rgba(79, 70, 229, 0.28);
-      --shadow-card: 0 16px 36px rgba(19, 28, 49, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      --focus-glow: rgba(79, 70, 229, 0.28);
+      --math-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(14, 165, 233, 0.14));
+      --math-border: rgba(79, 70, 229, 0.32);
+      --shadow-card: 0 18px 40px rgba(79, 70, 229, 0.12), 0 4px 14px rgba(14, 165, 233, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    body.light-theme {
+      background-image:
+        radial-gradient(circle at 86% 8%, rgba(99, 102, 241, 0.26) 0%, transparent 42%),
+        radial-gradient(circle at 10% 88%, rgba(14, 165, 233, 0.24) 0%, transparent 44%),
+        radial-gradient(circle at 14% 16%, rgba(236, 72, 153, 0.16) 0%, transparent 36%),
+        radial-gradient(circle at 84% 84%, rgba(16, 185, 129, 0.18) 0%, transparent 40%),
+        linear-gradient(160deg, #f3f7ff 0%, #eef5ff 50%, #f5f0ff 100%);
+    }
+
+    body.light-theme .top-header {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.92), rgba(238, 244, 255, 0.94), rgba(245, 240, 255, 0.92));
+      border-bottom: 1.5px solid rgba(79, 70, 229, 0.18);
+      box-shadow: 0 6px 24px rgba(79, 70, 229, 0.09);
+    }
+
+    body.light-theme .sidebar {
+      background-color: #eef4ff;
+      background-image:
+        radial-gradient(circle at 88% 10%, rgba(99, 102, 241, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 12% 85%, rgba(14, 165, 233, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 16% 24%, rgba(236, 72, 153, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 84% 78%, rgba(16, 185, 129, 0.16) 0%, transparent 44%),
+        linear-gradient(160deg, #f3f7ff 0%, #eef5ff 50%, #f5f0ff 100%);
+      border-left: 1.5px solid rgba(79, 70, 229, 0.24);
+    }
+    body.light-theme .sidebar-student-card {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.16), rgba(14, 165, 233, 0.16));
+      border-color: rgba(79, 70, 229, 0.3);
+    }
+
+    body.light-theme .hub-header {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(14, 165, 233, 0.12), rgba(236, 72, 153, 0.08));
+      border-color: rgba(79, 70, 229, 0.26);
+    }
+
+    body.light-theme .subject-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+      border-color: rgba(79, 70, 229, 0.16);
+    }
+
+    body.light-theme .subject-card:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #eef4ff 100%);
+      border-color: var(--accent);
+    }
+
+    body.light-theme .stat-box {
+      background: linear-gradient(180deg, #ffffff 0%, #f3f7ff 100%);
+      border-color: rgba(79, 70, 229, 0.18);
+    }
+
+    body.light-theme .mode-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f3f7ff 100%);
+    }
+
+    body.light-theme .qcount-box,
+    body.light-theme .diff-box {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(14, 165, 233, 0.08));
+      border-color: rgba(79, 70, 229, 0.22);
+    }
+
+    body.light-theme .chapter-chip {
+      background: #ffffff;
+      border-color: rgba(79, 70, 229, 0.18);
+    }
+
+    body.light-theme .chapter-chip.selected {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.16), rgba(14, 165, 233, 0.18));
+      border-color: #4f46e5;
+    }
+
+    body.light-theme .side-btn {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(79, 70, 229, 0.2);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
+    }
+    body.light-theme .side-btn:hover {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(14, 165, 233, 0.16));
+      border-color: var(--accent);
+    }
+    body.light-theme .side-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 8px 20px var(--focus-glow);
+    }
+    body.light-theme .side-btn-mainexam {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(245, 158, 11, 0.18));
+      border: 1.5px solid rgba(239, 68, 68, 0.45);
+      color: #b91c1c;
+    }
+    body.light-theme .side-btn-mainexam:hover {
+      background: linear-gradient(135deg, #dc2626, #f59e0b);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    body.light-theme .side-btn-teacher {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.15), rgba(124, 58, 237, 0.15));
+      border: 1.5px solid rgba(79, 70, 229, 0.38);
+      color: #3730a3;
+    }
+    body.light-theme .side-btn-teacher:hover {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    body.light-theme .side-btn-designer {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(16, 185, 129, 0.16));
+      border: 1.5px solid rgba(2, 132, 199, 0.42);
+      color: #0369a1;
+    }
+    body.light-theme .side-btn-designer:hover {
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    body.light-theme .side-btn-logout {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1.5px solid rgba(225, 29, 72, 0.4);
+      color: #be123c;
+    }
+    body.light-theme .side-btn-logout:hover {
+      background: #e11d48;
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    body.light-theme .option-btn,
+    body.light-theme .tf-btn {
+      background: #f7faff;
+      border-color: rgba(79, 70, 229, 0.2);
+    }
+
+    body.light-theme .option-btn.selected {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.18), rgba(14, 165, 233, 0.18));
+      border-color: #4f46e5;
+    }
+
+    /* Designer Screen & Sidebar Designer Button */
+    .side-btn-designer {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(16, 185, 129, 0.18));
+      border: 1.5px solid rgba(14, 165, 233, 0.45);
+      color: var(--text);
+    }
+    .side-btn-designer:hover {
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .designer-hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 48%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 26px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .designer-avatar {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 12px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+    .messenger-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    @media (max-width: 540px) { .messenger-grid { grid-template-columns: 1fr; } }
+    .messenger-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .messenger-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 22px 16px;
+      border-radius: 20px;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 900;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .messenger-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.3);
+    }
+    .messenger-shad {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #06b6d4 100%);
+      border: 1.5px solid rgba(125, 211, 252, 0.55);
+    }
+    .messenger-bale {
+      background: linear-gradient(135deg, #059669 0%, #10b981 55%, #14b8a6 100%);
+      border: 1.5px solid rgba(110, 231, 183, 0.55);
+    }
+    .messenger-icon-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .messenger-title { font-size: 1.15rem; font-weight: 900; }
+    .messenger-id {
+      direction: ltr;
+      font-family: monospace;
+      font-size: 0.98rem;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 4px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+    .messenger-cta {
+      font-size: 0.82rem;
+      opacity: 0.95;
+      font-weight: 700;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -150,6 +383,17 @@
     .header-right-controls {
       position: absolute;
       right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 3;
+    }
+
+    .header-left-controls {
+      position: absolute;
+      left: 14px;
       top: 50%;
       transform: translateY(-50%);
       display: inline-flex;
@@ -324,10 +568,6 @@
     }
 
     .coins-top-left {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -345,7 +585,7 @@
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .coins-top-left:hover { transform: translateY(-50%) scale(1.06); }
+    .coins-top-left:hover { transform: scale(1.06); }
 
     @media (max-width: 560px) {
       .saturn-logo { padding: 4px 12px; margin: 0 88px; }
@@ -353,8 +593,9 @@
       .saturn-logo::after { inset: 1px -10px; }
       .header-brand-main { font-size: 1.24rem; }
       .designer-top-left { font-size: 0.62rem; padding: 4px 7px; left: 8px; }
-      .coins-top-left { font-size: 0.7rem; padding: 4px 8px; left: 8px; }
+      .coins-top-left { font-size: 0.68rem; padding: 4px 8px; }
       .header-right-controls { right: 8px; gap: 5px; }
+      .header-left-controls { left: 8px; gap: 5px; }
       .hamburger-btn { width: 36px; height: 36px; }
       .header-theme-pill { width: 42px; height: 24px; }
       .header-theme-pill .theme-knob { width: 18px; height: 18px; top: 1.5px; right: 2px; font-size: 0.64rem; }
@@ -1013,21 +1254,21 @@
     <button class="hamburger-btn" aria-label="منو" onclick="toggleSidebar(true)">
       <span></span><span></span><span></span>
     </button>
-    <button type="button" class="header-theme-pill" onclick="toggleTheme()" aria-label="تغییر حالت روشن و تاریک" title="تغییر حالت روشن و تاریک">
-      <span class="theme-knob" id="theme-knob-icon">🌙</span>
-    </button>
   </div>
 
   <div class="saturn-logo">
     <div class="header-brand-main">آزمون آنلاین</div>
   </div>
 
-  <!-- Shown before login -->
-  <div class="designer-top-left" id="top-left-designer">طراح سایت: حسین اکبری</div>
-  <!-- Shown after student login -->
-  <button class="coins-top-left hidden" id="top-left-coins" onclick="openLeaderboard()" title="مشاهده جدول امتیازات">
-    🪙 <span id="header-coin-val">۰</span> سکه
-  </button>
+  <div class="header-left-controls">
+    <!-- Shown after student login -->
+    <button class="coins-top-left hidden" id="top-left-coins" onclick="openLeaderboard()" title="مشاهده جدول امتیازات">
+      🪙 <span id="header-coin-val">۰</span> سکه
+    </button>
+    <button type="button" class="header-theme-pill" onclick="toggleTheme()" aria-label="تغییر حالت روشن و تاریک" title="تغییر حالت روشن و تاریک">
+      <span class="theme-knob" id="theme-knob-icon">🌙</span>
+    </button>
+  </div>
 </header>
 
 <!-- ==================== SIDEBAR DRAWER ==================== -->
@@ -1065,15 +1306,20 @@
     📋 کارنامه‌های من
   </button>
 
+  <!-- 6. Teacher Panel -->
+  <button class="side-btn side-btn-teacher" id="nav-btn-teacher" onclick="openTeacherLogin()">
+    🔐 پنل معلم
+  </button>
+
   <div class="sidebar-spacer"></div>
 
-  <!-- Bottom: Logout + Teacher Panel -->
+  <!-- Bottom: Logout + Site Designer -->
   <div class="sidebar-footer">
     <button class="side-btn side-btn-logout hidden" id="nav-btn-logout" onclick="logoutStudent()">
       🚪 خروج از پنل
     </button>
-    <button class="side-btn side-btn-teacher" id="nav-btn-teacher" onclick="openTeacherLogin()">
-      🔐 پنل معلم
+    <button class="side-btn side-btn-designer" id="nav-btn-designer" onclick="openDesignerScreen()">
+      👨‍💻 طراح سایت
     </button>
   </div>
 </aside>
@@ -1465,6 +1711,62 @@
             <button class="btn btn-outline btn-sm" onclick="copyAppsScriptCode()">📋 کپی کد</button>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SCREEN 9: SITE DESIGNER -->
+  <section id="screen-designer" class="hidden anim-enter">
+    <div class="designer-hero">
+      <div class="designer-avatar">👨‍💻</div>
+      <div style="font-size: 1.32rem; font-weight: 900;">طراح و سازنده‌ی سامانه</div>
+      <div style="font-size: 1.05rem; font-weight: 800; opacity: 0.95; margin-top: 4px;">حسین اکبری</div>
+      <div style="font-size: 0.86rem; opacity: 0.88; margin-top: 6px;">برای پشتیبانی، پیشنهادها یا سفارش سامانه آزمون آنلاین اختصاصی، روی پیام‌رسان دلخواه کلیک کنید:</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💬 ارتباط مستقیم با طراح سایت</div>
+
+      <div class="messenger-grid">
+        <!-- Shad -->
+        <div class="messenger-wrap">
+          <a class="messenger-card messenger-shad" href="https://shad.ir/Easyhossein" target="_blank" rel="noopener noreferrer">
+            <div class="messenger-icon-box" aria-hidden="true">
+              <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="6" width="40" height="32" rx="12" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2.6"/>
+                <path d="M16 38L12 44L22 38" fill="#ffffff"/>
+                <path d="M24 14L35 19.5L24 25L13 19.5L24 14Z" fill="#ffffff"/>
+                <path d="M17.5 22.5V27.2C17.5 28.8 20.4 30.2 24 30.2C27.6 30.2 30.5 28.8 30.5 27.2V22.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="34.5" cy="24.5" r="1.8" fill="#fde047"/>
+              </svg>
+            </div>
+            <div class="messenger-title">پیام‌رسان شاد</div>
+            <div class="messenger-id">@Easyhossein</div>
+            <div class="messenger-cta">👆 کلیک برای ورود به پی‌وی شاد</div>
+          </a>
+          <button type="button" class="btn btn-outline btn-xs" onclick="copyDesignerId('@Easyhossein', 'شاد')">📋 کپی آیدی شاد</button>
+        </div>
+
+        <!-- Bale -->
+        <div class="messenger-wrap">
+          <a class="messenger-card messenger-bale" href="https://ble.ir/easyakbary" target="_blank" rel="noopener noreferrer">
+            <div class="messenger-icon-box" aria-hidden="true">
+              <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24 6C13.5 6 5 13.6 5 23C5 27.4 6.9 31.4 10 34.4L8 42L16.4 38.6C18.8 39.5 21.3 40 24 40C34.5 40 43 32.4 43 23C43 13.6 34.5 6 24 6Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M16.5 23.5L21.8 28.8L32.5 17.8" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="messenger-title">پیام‌رسان بله</div>
+            <div class="messenger-id">@easyakbary</div>
+            <div class="messenger-cta">👆 کلیک برای ورود به پی‌وی بله</div>
+          </a>
+          <button type="button" class="btn btn-outline btn-xs" onclick="copyDesignerId('@easyakbary', 'بله')">📋 کپی آیدی بله</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 8px;">
+        <button class="btn btn-primary btn-sm" onclick="goHomeFromSidebar()">➡ بازگشت به صفحه اصلی</button>
       </div>
     </div>
   </section>
@@ -2077,7 +2379,6 @@ function updateHeaderAndSidebarUI() {
   const card = document.getElementById('sidebar-student-card');
   const logoutBtn = document.getElementById('nav-btn-logout');
   const roleEl = document.getElementById('sidebar-student-role');
-  const designerTop = document.getElementById('top-left-designer');
   const coinsTop = document.getElementById('top-left-coins');
 
   if (loggedInStudent) {
@@ -2085,22 +2386,31 @@ function updateHeaderAndSidebarUI() {
     if (roleEl) roleEl.textContent = loggedInStudent.isAdmin ? '👑 مدیر سایت • کلاس ۶/۱ مدرسه معرفت' : 'دانش‌آموز کلاس ۶/۱ مدرسه معرفت';
     card.classList.remove('hidden');
     logoutBtn.classList.remove('hidden');
-    designerTop.classList.add('hidden');
     coinsTop.classList.remove('hidden');
     document.getElementById('header-coin-val').textContent = fmtIntComma(getStudentCoins(loggedInStudent.id));
   } else {
     card.classList.add('hidden');
     logoutBtn.classList.add('hidden');
-    designerTop.classList.remove('hidden');
     coinsTop.classList.add('hidden');
   }
 }
 
 function setActiveNav(id) {
-  ['nav-btn-home', 'nav-btn-mainexam', 'nav-btn-leaderboard', 'nav-btn-myreports', 'nav-btn-teacher'].forEach(btnId => {
+  ['nav-btn-home', 'nav-btn-mainexam', 'nav-btn-leaderboard', 'nav-btn-myreports', 'nav-btn-teacher', 'nav-btn-designer'].forEach(btnId => {
     const el = document.getElementById(btnId);
     if (el) el.classList.toggle('active', btnId === id);
   });
+}
+
+function openDesignerScreen() {
+  toggleSidebar(false);
+  if (isExamInProgress()) { showToast('ابتدا آزمون فعلی را به پایان برسانید!'); return; }
+  setActiveNav('nav-btn-designer');
+  showScreen('screen-designer');
+}
+
+function copyDesignerId(handle, appName) {
+  copyTextSafe(handle).then(() => showToast(`📋 آیدی ${appName} (${handle}) کپی شد!`));
 }
 
 function goHomeFromSidebar() {
@@ -37964,7 +38274,7 @@ function generateQuestionsForSelection(subId, chapterNums, count, typesCfg, diff
 /* ==================== UNIFIED EXAM & PRACTICE ENGINE ==================== */
 function showScreen(id) {
   toggleSidebar(false);
-  ['screen-login', 'screen-subjects', 'screen-chapters', 'screen-mode', 'screen-exam', 'screen-report', 'screen-leaderboard', 'screen-myreports', 'screen-teacher'].forEach(s => {
+  ['screen-login', 'screen-subjects', 'screen-chapters', 'screen-mode', 'screen-exam', 'screen-report', 'screen-leaderboard', 'screen-myreports', 'screen-teacher', 'screen-designer'].forEach(s => {
     const el = document.getElementById(s);
     const active = s === id;
     el.classList.toggle('hidden', !active);
