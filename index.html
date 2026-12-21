@@ -2614,6 +2614,16 @@ function phraseInUser(normUser, userTokens, phrase) {
   return pTokens.every(pt => userTokens.some(ut => faTokensMatch(ut, pt)));
 }
 
+function phrasePartialInUser(userTokens, phrase, promptTokens) {
+  const np = normFa(phrase);
+  if (!np) return false;
+  const pTokens = np.split(' ').filter(t =>
+    t.length >= 3 && !FA_STOPWORDS.has(t) && !promptTokens.some(pt => faTokensMatch(t, pt))
+  );
+  if (!pTokens.length) return false;
+  return pTokens.some(pt => userTokens.some(ut => faTokensMatch(ut, pt)));
+}
+
 function gradePersianFill(userRaw, q) {
   const nu = normFa(userRaw);
   if (!nu) return false;
@@ -2636,32 +2646,50 @@ function gradePersianFill(userRaw, q) {
 
 function gradePersianDesc(userRaw, q) {
   const nu = normFa(userRaw);
-  if (nu.length < 3) return false;
-  const badReplies = ['نمیدونم','نمی دانم','بلد نیستم','نبلدم','هیچی','هیچ','خالی','ندانم','نمیدانم'];
+  if (nu.length < 2) return false;
+  const badReplies = ['نمیدونم','نمی دانم','بلد نیستم','نبلدم','هیچی','هیچ','خالی','ندانم','نمیدانم','نمی دونم','فکر نکنم','جواب ندارم'];
   if (badReplies.some(b => nu === b || nu === b.replace(' ', ''))) return false;
 
   const uTokens = nu.split(' ').filter(Boolean);
+  const uMeaningful = uTokens.filter(t => t.length >= 2 && !FA_STOPWORDS.has(t));
+  if (!uMeaningful.length) return false;
 
-  // 1. Concept-group matching (primary smart semantic check)
+  const promptClean = String(q.prompt || '').replace(/<[^>]*>/g, ' ');
+  const promptTokens = normFa(promptClean).split(' ').filter(t => t.length >= 2 && !FA_STOPWORDS.has(t));
+
+  // 1. Concept-group matching (relaxed & student-friendly)
   if (Array.isArray(q.conceptGroups) && q.conceptGroups.length > 0) {
     let hits = 0;
+    let partialHits = 0;
     for (const grp of q.conceptGroups) {
-      if (grp.some(kw => phraseInUser(nu, uTokens, kw))) hits++;
+      if (grp.some(kw => phraseInUser(nu, uTokens, kw))) {
+        hits++;
+      } else if (grp.some(kw => phrasePartialInUser(uTokens, kw, promptTokens))) {
+        partialHits++;
+      }
     }
-    const needed = q.minGroups || Math.min(2, q.conceptGroups.length);
+    const rawNeeded = q.minGroups || Math.min(2, q.conceptGroups.length);
+    const needed = rawNeeded <= 2 ? 1 : Math.max(2, rawNeeded - 1);
     if (hits >= needed) return true;
+    if ((hits + partialHits) >= needed && uMeaningful.length >= 2) return true;
   }
 
-  // 2. Model-answer content token similarity fallback
-  const modelTokens = normFa(q.answer).split(' ').filter(t => t.length >= 2 && !FA_STOPWORDS.has(t));
-  if (modelTokens.length > 0) {
+  // 2. Model-answer & explanation meaningful token overlap (excluding prompt words)
+  const refText = `${q.answer || ''} ${q.explanation || ''}`;
+  const refTokensRaw = normFa(refText).split(' ').filter(t => t.length >= 2 && !FA_STOPWORDS.has(t));
+  const refTokens = [];
+  for (const rt of refTokensRaw) {
+    if (promptTokens.some(pt => faTokensMatch(rt, pt))) continue;
+    if (!refTokens.some(ex => faTokensMatch(rt, ex))) refTokens.push(rt);
+  }
+  if (refTokens.length > 0) {
     let matched = 0;
-    for (const mt of modelTokens) {
-      if (uTokens.some(ut => faTokensMatch(ut, mt))) matched++;
+    for (const rt of refTokens) {
+      if (uMeaningful.some(ut => faTokensMatch(ut, rt))) matched++;
     }
-    const ratio = matched / modelTokens.length;
-    if (modelTokens.length <= 2 && matched >= 1) return true;
-    if (matched >= 2 && ratio >= 0.34) return true;
+    if (refTokens.length <= 3 && matched >= 1) return true;
+    if (matched >= 2) return true;
+    if (matched >= 1 && (matched / refTokens.length) >= 0.2) return true;
   }
   return false;
 }
